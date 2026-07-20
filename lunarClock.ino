@@ -1,5 +1,6 @@
 #include "TimeManager.h"
 #include "DisplayManager.h"
+#include "MoonPhase.h"
 
 void setup()
 {
@@ -13,14 +14,47 @@ void setup()
   Serial.println(current.timestamp());
   DisplayManager::initialize();
 
-  DisplayManager::drawMoonFrame(
-      "/moon/frame_00001.jpg"
+  
+
+  MoonPhaseResult moon =
+      MoonPhase::calculate(current);
+
+  Serial.printf(
+      "Moon illumination %.2f%\n",
+      moon.illumination
   );
+  Serial.printf(
+      "Moon illuminationPercent %.2f%\n",
+      moon.illuminationPercent
+  );
+  Serial.printf(
+      "Moon elongation %.2f%\n",
+      moon.elongation
+  );
+  Serial.printf(
+      "Moon phaseAngle %.2f%\n",
+      moon.phaseAngle
+  );
+  Serial.printf(
+      "Moon terminatorAngle %.2f%\n",
+      moon.terminatorAngle
+  );
+  Serial.printf(
+    "Moon waxing %d\n",
+    moon.waxing
+);
+
+  DisplayManager::calculateMoonShadowMask(
+    moon.illumination,
+    moon.waxing,
+    moon.terminatorAngle
+  );
+  // DisplayManager::calculateMoonShadowMask(moon.terminatorAngle);
 }
 
 void loop()
 {
-    DisplayManager::updateMoonAnimation();
+    DisplayManager::playMoonAnimation();
 }
 
 /*
